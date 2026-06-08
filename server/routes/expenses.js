@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/expenseController');
+const auth = require('../middleware/auth');
+router.get('/', auth, ctrl.getAll);
+router.get('/summary/monthly', auth, ctrl.getMonthlySummary);
+router.get('/summary/category', auth, ctrl.getCategoryBreakdown);
+router.post('/', auth, ctrl.create);
+router.put('/:id', auth, ctrl.update);
+router.delete('/:id', auth, ctrl.remove);
+module.exports = router;

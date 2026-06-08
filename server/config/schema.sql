@@ -1,0 +1,96 @@
+-- ============================================
+-- LIFE DASHBOARD — Run in phpMyAdmin SQL tab
+-- ============================================
+CREATE DATABASE IF NOT EXISTS life_dashboard;
+USE life_dashboard;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(100) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  avatar VARCHAR(255) DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS expenses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  category ENUM('Food','Transport','Bills','Shopping','Health','Entertainment','Education','Other') DEFAULT 'Other',
+  description VARCHAR(255) DEFAULT NULL,
+  date DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS habits (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(100) NOT NULL,
+  target_days INT DEFAULT 30,
+  color VARCHAR(20) DEFAULT '#6366f1',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS habit_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  habit_id INT NOT NULL,
+  completed_date DATE NOT NULL,
+  UNIQUE KEY unique_log (habit_id, completed_date),
+  FOREIGN KEY (habit_id) REFERENCES habits(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS tasks (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  description VARCHAR(500) DEFAULT NULL,
+  priority ENUM('low','medium','high') DEFAULT 'medium',
+  status ENUM('pending','in_progress','done') DEFAULT 'pending',
+  due_date DATE DEFAULT NULL,
+  position INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS goals (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(200) NOT NULL,
+  description VARCHAR(500) DEFAULT NULL,
+  target_value DECIMAL(10,2) NOT NULL DEFAULT 100,
+  current_value DECIMAL(10,2) NOT NULL DEFAULT 0,
+  unit VARCHAR(50) DEFAULT '%',
+  deadline DATE DEFAULT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS moods (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  mood TINYINT NOT NULL,
+  note VARCHAR(500) DEFAULT NULL,
+  date DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY unique_mood_date (user_id, date),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS learning_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  topic VARCHAR(100) NOT NULL,
+  hours DECIMAL(4,2) NOT NULL DEFAULT 0,
+  progress INT NOT NULL DEFAULT 0,
+  notes VARCHAR(500) DEFAULT NULL,
+  date DATE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+SELECT TABLE_NAME AS 'Table Created' FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = 'life_dashboard' ORDER BY TABLE_NAME;
